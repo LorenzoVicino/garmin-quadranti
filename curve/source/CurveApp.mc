@@ -13,7 +13,7 @@ class CurveApp extends Application.AppBase {
 
     function onStart(state) {
         var saved = Application.Storage.getValue("theme");
-        if (saved instanceof Number && saved >= 0 && saved < 4) {
+        if (saved instanceof Number && saved >= 0 && saved < $.gThemes.size()) {
             $.gTheme = saved;
         }
     }

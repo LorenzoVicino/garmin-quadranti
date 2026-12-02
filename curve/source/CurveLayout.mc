@@ -49,3 +49,8 @@ var gSplitR = [37.5, 66.5];
 var gSplitY = [279.5, 308.5];
 var gSplitX = [112.5, 83.5];
 var gInfoHit = [[161, 189], [189, 217], [217, 245]];
+
+// colour themes: first colour (top of the bars and hours), second colour (end of the bars),
+// empty part of the bars, seconds
+var gThemes = [[0xB58CFF, 0xFF7A1A, 0x594E70, 0xB58CFF], [0x3CD5FF, 0xA6FF3C, 0x3A6170, 0x3CD5FF], [0xFF3B4E, 0xFFD60A, 0x6B3A44, 0xFF3B4E], [0x3D7BFF, 0xFF4FA3, 0x3B4A70, 0x3D7BFF], [0x3C8C5A, 0x82AA50, 0x3A4E46, 0x3C8C5A], [0x54301E, 0x96603E, 0x282220, 0x96603E], [0xFFFFFF, 0xA0A2AA, 0x6B6B70, 0xFFFFFF], [0x2C48A0, 0x82BEFF, 0x222634, 0x82BEFF], [0x78162C, 0xEB4048, 0x2C1E22, 0xEB4048], [0xFFD46E, 0xB06C2E, 0x6B604C, 0xFFD46E]];
+var gThemeNames = ["Viola e arancio", "Ciano e verde", "Rosso e giallo", "Blu e rosa", "Bosco e oliva", "Fondente e cacao", "Bianco e argento", "Navy e azzurro", "Bordeaux e rosso", "Oro e bronzo"];

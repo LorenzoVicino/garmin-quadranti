@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw, ImageFont
 from curve_geom import (BARS, BARS_BOX, BATT_DY, BATT_H, BATT_TEXT_DX, BATT_W, HALF, HOUR_BASE, HOUR_X,
                         ICON, INFO_ICON_DY, INFO_ROWS, INFO_TEXT_DX, INFO_X, MIN_BASE, MIN_X, SEC_GAP,
                         THEMES, VAL_DY, VAL_ICON_X, VAL_X, band_polygon, circle_polygon, lerp, parts,
-                        point, track_color)
+                        point, seconds_color, track_color)
 
 ROOT = Path(__file__).resolve().parent.parent
 FONTS = ROOT / "curve/resources/fonts"
@@ -96,7 +96,7 @@ def face(t, data, aod=False):
 
     # bars: pre-drawn gradient, then the empty part of each bar drawn over it
     img.paste(Image.open(DRAW / f"bars{t}.png"), BARS_BOX[:2])
-    track = track_color(c1)
+    track = track_color(t)
     for bar, frac in zip(BARS, data["fracs"]):
         if frac >= 1:
             continue
@@ -117,7 +117,7 @@ def face(t, data, aod=False):
         digit = Image.open(DRAW / f"hours/h{t}_{d}.png")
         img.paste(digit, (pen + dx[d], HOUR_BASE + dy[d]), digit)
         pen += ADV["time"][d]
-    f_sec.draw(img, pen + SEC_GAP, HOUR_BASE, ss, c1, ADV["sec"])
+    f_sec.draw(img, pen + SEC_GAP, HOUR_BASE, ss, seconds_color(t), ADV["sec"])
     f_time.draw(img, MIN_X, MIN_BASE, mm, WHITE, ADV["time"])
 
     # date, weather, battery
@@ -161,8 +161,9 @@ def main():
     label_font = ImageFont.truetype(str(ROOT / "fonts-src/Inter-SemiBold.ttf"), 24)
     panels = [(THEMES[t][0], watch(face(t, data))) for t in range(len(THEMES))]
     panels.append(("Sempre acceso", watch(face(0, data, aod=True))))
-    cols, pw, ph = 3, 450, 500
-    sheet = Image.new("RGB", (cols * pw + (cols + 1) * 30, 2 * ph + 60), (28, 28, 31))
+    cols, pw, ph = 4, 450, 500
+    rows = -(-len(panels) // cols)
+    sheet = Image.new("RGB", (cols * pw + (cols + 1) * 30, rows * (ph + 10) + 50), (28, 28, 31))
     sd = ImageDraw.Draw(sheet)
     for i, (name, p) in enumerate(panels):
         x = 30 + (i % cols) * (pw + 30)

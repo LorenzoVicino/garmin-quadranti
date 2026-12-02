@@ -15,11 +15,17 @@ function hourBitmapId(theme, digit) {
         [Rez.Drawables.H0_0, Rez.Drawables.H0_1, Rez.Drawables.H0_2, Rez.Drawables.H0_3, Rez.Drawables.H0_4, Rez.Drawables.H0_5, Rez.Drawables.H0_6, Rez.Drawables.H0_7, Rez.Drawables.H0_8, Rez.Drawables.H0_9],
         [Rez.Drawables.H1_0, Rez.Drawables.H1_1, Rez.Drawables.H1_2, Rez.Drawables.H1_3, Rez.Drawables.H1_4, Rez.Drawables.H1_5, Rez.Drawables.H1_6, Rez.Drawables.H1_7, Rez.Drawables.H1_8, Rez.Drawables.H1_9],
         [Rez.Drawables.H2_0, Rez.Drawables.H2_1, Rez.Drawables.H2_2, Rez.Drawables.H2_3, Rez.Drawables.H2_4, Rez.Drawables.H2_5, Rez.Drawables.H2_6, Rez.Drawables.H2_7, Rez.Drawables.H2_8, Rez.Drawables.H2_9],
-        [Rez.Drawables.H3_0, Rez.Drawables.H3_1, Rez.Drawables.H3_2, Rez.Drawables.H3_3, Rez.Drawables.H3_4, Rez.Drawables.H3_5, Rez.Drawables.H3_6, Rez.Drawables.H3_7, Rez.Drawables.H3_8, Rez.Drawables.H3_9]
+        [Rez.Drawables.H3_0, Rez.Drawables.H3_1, Rez.Drawables.H3_2, Rez.Drawables.H3_3, Rez.Drawables.H3_4, Rez.Drawables.H3_5, Rez.Drawables.H3_6, Rez.Drawables.H3_7, Rez.Drawables.H3_8, Rez.Drawables.H3_9],
+        [Rez.Drawables.H4_0, Rez.Drawables.H4_1, Rez.Drawables.H4_2, Rez.Drawables.H4_3, Rez.Drawables.H4_4, Rez.Drawables.H4_5, Rez.Drawables.H4_6, Rez.Drawables.H4_7, Rez.Drawables.H4_8, Rez.Drawables.H4_9],
+        [Rez.Drawables.H5_0, Rez.Drawables.H5_1, Rez.Drawables.H5_2, Rez.Drawables.H5_3, Rez.Drawables.H5_4, Rez.Drawables.H5_5, Rez.Drawables.H5_6, Rez.Drawables.H5_7, Rez.Drawables.H5_8, Rez.Drawables.H5_9],
+        [Rez.Drawables.H6_0, Rez.Drawables.H6_1, Rez.Drawables.H6_2, Rez.Drawables.H6_3, Rez.Drawables.H6_4, Rez.Drawables.H6_5, Rez.Drawables.H6_6, Rez.Drawables.H6_7, Rez.Drawables.H6_8, Rez.Drawables.H6_9],
+        [Rez.Drawables.H7_0, Rez.Drawables.H7_1, Rez.Drawables.H7_2, Rez.Drawables.H7_3, Rez.Drawables.H7_4, Rez.Drawables.H7_5, Rez.Drawables.H7_6, Rez.Drawables.H7_7, Rez.Drawables.H7_8, Rez.Drawables.H7_9],
+        [Rez.Drawables.H8_0, Rez.Drawables.H8_1, Rez.Drawables.H8_2, Rez.Drawables.H8_3, Rez.Drawables.H8_4, Rez.Drawables.H8_5, Rez.Drawables.H8_6, Rez.Drawables.H8_7, Rez.Drawables.H8_8, Rez.Drawables.H8_9],
+        [Rez.Drawables.H9_0, Rez.Drawables.H9_1, Rez.Drawables.H9_2, Rez.Drawables.H9_3, Rez.Drawables.H9_4, Rez.Drawables.H9_5, Rez.Drawables.H9_6, Rez.Drawables.H9_7, Rez.Drawables.H9_8, Rez.Drawables.H9_9]
     ];
     return ids[theme][digit];
 }
 
 function barsBitmapId(theme) {
-    return [Rez.Drawables.Bars0, Rez.Drawables.Bars1, Rez.Drawables.Bars2, Rez.Drawables.Bars3][theme];
+    return [Rez.Drawables.Bars0, Rez.Drawables.Bars1, Rez.Drawables.Bars2, Rez.Drawables.Bars3, Rez.Drawables.Bars4, Rez.Drawables.Bars5, Rez.Drawables.Bars6, Rez.Drawables.Bars7, Rez.Drawables.Bars8, Rez.Drawables.Bars9][theme];
 }

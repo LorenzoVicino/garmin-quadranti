@@ -18,7 +18,8 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 import curve_geom as g
-from curve_geom import BARS, BARS_BOX, GRAD_TOP, HALF, THEMES, TIME_SIZE, band_polygon, lerp, parts, point
+from curve_geom import (BARS, BARS_BOX, GRAD_TOP, HALF, THEMES, TIME_SIZE, band_polygon, lerp, parts, point,
+                        seconds_color, track_color)
 from make_fonts_curve import DIGITS, SLANT, glyph
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -154,6 +155,10 @@ function barsBitmapId(theme) {{
     write_layout()
 
 
+def hexc(c):
+    return "0x%02X%02X%02X" % c
+
+
 def write_layout():
     xs = [b[0] for b in BARS]
     hys = [b[2] for b in BARS]
@@ -206,6 +211,12 @@ def write_layout():
         f"var gSplitY = {arr(mid(hys))};",
         f"var gSplitX = {arr(mid(xs))};",
         "var gInfoHit = [" + ", ".join(arr([r - pitch + below, r + below]) for r in g.INFO_ROWS) + "];",
+        "",
+        "// colour themes: first colour (top of the bars and hours), second colour (end of the bars),",
+        "// empty part of the bars, seconds",
+        "var gThemes = [" + ", ".join(arr(hexc(c) for c in (c1, c2, track_color(t), seconds_color(t)))
+                                    for t, (_, c1, c2) in enumerate(THEMES)) + "];",
+        "var gThemeNames = [" + ", ".join(f'"{name}"' for name, _, _ in THEMES) + "];",
     ]
     (CURVE / "source/CurveLayout.mc").write_text("\n".join(out) + "\n")
 

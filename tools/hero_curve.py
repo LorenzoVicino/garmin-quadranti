@@ -67,9 +67,9 @@ def main():
     d.text((116, 375), "Forerunner 165", font=semi, fill=(160, 160, 168))
     x = 116
     for _, t1, t2 in THEMES:
-        pill = gradient_pill(110, 34, t1, t2)
-        hero.paste(pill, (x, 470), pill)
-        x += 130
+        dot = gradient_pill(40, 40, t1, t2)
+        hero.paste(dot, (x, 467), dot)
+        x += 52
 
     out = ROOT / "design/hero-curve.png"
     hero.save(out)

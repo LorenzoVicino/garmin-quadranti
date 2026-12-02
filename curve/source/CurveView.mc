@@ -11,7 +11,6 @@ import Toybox.WatchUi;
 
 const C_TEXT = 0xFFFFFF;
 const C_DIM = 0x8E8E93;
-const C_TRACK_GREY = 0x3A3A40;
 
 // Positions and sizes are in CurveLayout.mc, generated from tools/curve_geom.py.
 const ARC_STEPS = 16;      // segments for the whole rounded corner
@@ -129,7 +128,7 @@ class CurveView extends WatchUi.WatchFace {
             bb != null ? bb.format("%d") : "--",
             steps != null ? thousands(steps) : "--"
         ];
-        var track = mix(C_TRACK_GREY, c1, 0.25);
+        var track = colors[2];
         for (var i = 0; i < $.gBars.size(); i++) {
             var bar = $.gBars[i];
             emptyPart(dc, bar, fracs[i], c1, c2, track);
@@ -155,7 +154,7 @@ class CurveView extends WatchUi.WatchFace {
             dc.drawBitmap(pen + $.gHourDx[d], HOUR_BASE + $.gHourDy[d], _hourBmps[i][1]);
             pen += $.gTimeAdv[d];
         }
-        dc.setColor(c1, Graphics.COLOR_TRANSPARENT);
+        dc.setColor(colors[3], Graphics.COLOR_TRANSPARENT);
         digits(dc, pen + SEC_GAP, HOUR_BASE, _fSec, clock.sec.format("%02d"), $.gSecAdv);
         dc.setColor(C_TEXT, Graphics.COLOR_TRANSPARENT);
         digits(dc, MIN_X, MIN_BASE, _fTime, mm, $.gTimeAdv);

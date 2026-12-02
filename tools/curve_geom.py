@@ -54,17 +54,34 @@ THEMES = [
     ("Ciano e verde", (60, 213, 255), (166, 255, 60)),
     ("Rosso e giallo", (255, 59, 78), (255, 214, 10)),
     ("Blu e rosa", (61, 123, 255), (255, 79, 163)),
+    ("Bosco e oliva", (60, 140, 90), (130, 170, 80)),
+    ("Fondente e cacao", (84, 48, 30), (150, 96, 62)),
+    ("Bianco e argento", (255, 255, 255), (160, 162, 170)),
+    ("Navy e azzurro", (44, 72, 160), (130, 190, 255)),
+    ("Bordeaux e rosso", (120, 22, 44), (235, 64, 72)),
+    ("Oro e bronzo", (255, 212, 110), (176, 108, 46)),
 ]
 TRACK_GREY = (58, 58, 64)    # empty part of a bar: grey tinted 25 % with the first colour
 TRACK_TINT = 0.25
+# darker empty part for themes whose colours are too close to the usual one
+TRACK_OVERRIDE = {"Fondente e cacao": (40, 34, 32), "Navy e azzurro": (34, 38, 52),
+                  "Bordeaux e rosso": (44, 30, 34)}
+# seconds in the second colour when the first one is too dark to read
+SECONDS_IN_SECOND_COLOUR = {"Fondente e cacao", "Navy e azzurro", "Bordeaux e rosso"}
 
 
 def lerp(c1, c2, t):
     return tuple(round(a + (b - a) * t) for a, b in zip(c1, c2))
 
 
-def track_color(c1):
-    return lerp(TRACK_GREY, c1, TRACK_TINT)
+def seconds_color(t):
+    name, c1, c2 = THEMES[t]
+    return c2 if name in SECONDS_IN_SECOND_COLOUR else c1
+
+
+def track_color(t):
+    name, c1, _ = THEMES[t]
+    return TRACK_OVERRIDE.get(name) or lerp(TRACK_GREY, c1, TRACK_TINT)
 
 
 def parts(bar):

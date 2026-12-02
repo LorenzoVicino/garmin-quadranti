@@ -6,7 +6,7 @@ sull'orologio con il cavo USB.
 
 | Modulare | Anelli | Curve |
 |---|---|---|
-| ![Modulare](anteprime/modulare.png) | ![Anelli](anteprime/anelli.png) | ![Curve nei quattro colori](anteprime/curve.png) |
+| ![Modulare](anteprime/modulare.png) | ![Anelli](anteprime/anelli.png) | ![Curve nei dieci colori](anteprime/curve.png) |
 
 Le immagini sono anteprime del disegno: sull'orologio i dettagli possono cambiare un po'.
 
@@ -18,8 +18,9 @@ Le immagini sono anteprime del disegno: sull'orologio i dettagli possono cambiar
   batteria al centro.
 - **Curve**: tre barre che scendono da sinistra e piegano verso i valori (minuti di intensità della
   settimana, Body Battery, passi). Ore inclinate e sfumate, minuti in bianco, secondi piccoli,
-  data, meteo e batteria. Il colore si sceglie sull'orologio fra quattro coppie: viola e arancio,
-  ciano e verde, rosso e giallo, blu e rosa.
+  data, meteo e batteria. Il colore si sceglie sull'orologio fra dieci coppie: viola e arancio,
+  ciano e verde, rosso e giallo, blu e rosa, bosco e oliva, fondente e cacao, bianco e argento,
+  navy e azzurro, bordeaux e rosso, oro e bronzo.
 
 In tutti e tre:
 
