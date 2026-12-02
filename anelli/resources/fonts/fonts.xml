@@ -1,0 +1,9 @@
+<fonts>
+    <font id="Time" filename="time.fnt" antialias="true" filter="0123456789:"/>
+    <font id="TimeAod" filename="time_aod.fnt" antialias="true" filter="0123456789:"/>
+    <font id="Date" filename="date.fnt" antialias="true" filter="ABCDEFGILMNOPRSTUV 0123456789"/>
+    <font id="Row" filename="row.fnt" antialias="true" filter="0123456789.-°"/>
+    <font id="Kcal" filename="kcal.fnt" antialias="true" filter="kcal"/>
+    <font id="Stat" filename="stat.fnt" antialias="true" filter="0123456789,k-"/>
+    <font id="Batt" filename="batt.fnt" antialias="true" filter="0123456789%-"/>
+</fonts>

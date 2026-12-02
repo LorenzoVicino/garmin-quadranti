@@ -1,0 +1,130 @@
+"""Small PNG icons for the "Curve" watch face, drawn at 4x and scaled down for smooth edges.
+
+Usage: uv run --with pillow python tools/make_icons_curve.py curve/resources/drawables
+"""
+
+import math
+import sys
+from pathlib import Path
+
+from PIL import Image, ImageDraw
+
+K = 4  # supersampling factor
+WHITE = (255, 255, 255, 255)
+YELLOW = (255, 214, 10, 255)
+CLOUD = (225, 225, 232, 255)
+BLUE = (100, 190, 255, 255)
+
+
+def canvas(w, h):
+    img = Image.new("RGBA", (w * K, h * K), (0, 0, 0, 0))
+    return img, ImageDraw.Draw(img)
+
+
+def done(img, w, h):
+    return img.resize((w, h), Image.LANCZOS)
+
+
+def s(*v):
+    return [x * K for x in v]
+
+
+def steps():
+    img, d = canvas(22, 22)
+    # two shoe prints, the right one a step ahead
+    for x0, y0 in ((2, 7), (12, 1)):
+        d.ellipse(s(x0, y0, x0 + 8, y0 + 10), fill=WHITE)
+        d.ellipse(s(x0 + 1, y0 + 11, x0 + 7, y0 + 15), fill=WHITE)
+    return done(img, 22, 22)
+
+
+def energy():
+    img, d = canvas(22, 22)
+    d.polygon(s(13, 1, 4, 12.5, 10, 12.5, 8, 21, 18, 9, 12, 9, 14, 1), fill=WHITE)
+    return done(img, 22, 22)
+
+
+def intensity():
+    img, d = canvas(22, 22)
+    # stopwatch
+    d.rounded_rectangle(s(8.5, 0, 13.5, 3), radius=K, fill=WHITE)
+    d.rectangle(s(10, 2, 12, 5), fill=WHITE)
+    d.ellipse(s(2, 4, 20, 22), outline=WHITE, width=int(2.4 * K))
+    d.line(s(11, 13, 11, 8), fill=WHITE, width=int(2.4 * K))
+    d.ellipse(s(9.5, 11.5, 12.5, 14.5), fill=WHITE)
+    return done(img, 22, 22)
+
+
+def sun_shape(d, cx, cy, r, rays=True):
+    d.ellipse(s(cx - r, cy - r, cx + r, cy + r), fill=YELLOW)
+    if rays:
+        for i in range(8):
+            a = i * math.pi / 4
+            d.line(s(cx + (r + 2) * math.cos(a), cy + (r + 2) * math.sin(a),
+                     cx + (r + 4.2) * math.cos(a), cy + (r + 4.2) * math.sin(a)),
+                   fill=YELLOW, width=int(1.8 * K))
+
+
+def cloud_shape(d, x, y, col=CLOUD):
+    d.ellipse(s(x, y + 5, x + 9, y + 14), fill=col)
+    d.ellipse(s(x + 5, y, x + 16, y + 11), fill=col)
+    d.ellipse(s(x + 11, y + 5, x + 20, y + 14), fill=col)
+    d.rectangle(s(x + 4.5, y + 8, x + 15.5, y + 14), fill=col)
+
+
+def sun():
+    img, d = canvas(22, 22)
+    sun_shape(d, 11, 11, 5)
+    return done(img, 22, 22)
+
+
+def partly():
+    img, d = canvas(22, 22)
+    sun_shape(d, 8, 8, 4.5)
+    cloud_shape(d, 2, 7)
+    return done(img, 22, 22)
+
+
+def cloud():
+    img, d = canvas(22, 22)
+    cloud_shape(d, 1, 4)
+    return done(img, 22, 22)
+
+
+def rain():
+    img, d = canvas(22, 22)
+    cloud_shape(d, 1, 0)
+    for x in (6, 11, 16):
+        d.line(s(x, 16, x - 2, 21), fill=BLUE, width=int(2 * K))
+    return done(img, 22, 22)
+
+
+def launcher():
+    """54 x 54 icon: the three bars, violet to orange."""
+    img, d = canvas(54, 54)
+    c1, c2 = (181, 140, 255), (255, 122, 26)
+    corner = (30, 26)
+    for x, top in ((22, 6), (15, 10), (8, 15)):
+        r = corner[0] - x
+        pts = [(x, top + i) for i in range(corner[1] - top)]
+        pts += [(corner[0] - r * math.cos(a / 20 * math.pi / 2), corner[1] + r * math.sin(a / 20 * math.pi / 2))
+                for a in range(21)]
+        pts += [(corner[0] + i, corner[1] + r) for i in range(14)]
+        for i, (px, py) in enumerate(pts):
+            t = i / (len(pts) - 1)
+            col = tuple(round(a + (b - a) * t) for a, b in zip(c1, c2)) + (255,)
+            d.ellipse(s(px - 2.4, py - 2.4, px + 2.4, py + 2.4), fill=col)
+    return done(img, 54, 54)
+
+
+def main():
+    out = Path(sys.argv[1])
+    out.mkdir(parents=True, exist_ok=True)
+    for name, fn in (("steps", steps), ("energy", energy), ("intensity", intensity), ("sun", sun),
+                     ("partly", partly), ("cloud", cloud), ("rain", rain), ("launcher_icon", launcher)):
+        fn().save(out / f"{name}.png")
+        print(name)
+
+
+if __name__ == "__main__":
+    main()

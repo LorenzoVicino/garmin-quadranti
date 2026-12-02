@@ -1,0 +1,179 @@
+"""Preview of the "Curve" watch face, built from the same assets the watch uses: the pre-drawn
+bars and hour digits, the bitmap fonts, the icons, and the polygons CurveView.mc draws over the
+empty part of each bar. Writes design/proposta-curve.png (four colour themes + always-on mode).
+
+Usage: uv run --with pillow python tools/preview_curve.py   (after make_bitmaps_curve.py)
+"""
+
+import json
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFont
+
+from curve_geom import (BARS, BARS_BOX, HALF, HOUR_BASE, HOUR_X, INFO_ROWS, INFO_X, MIN_BASE, MIN_X,
+                        THEMES, VAL_ICON_X, VAL_X, band_polygon, circle_polygon, lerp, parts, point,
+                        track_color)
+
+ROOT = Path(__file__).resolve().parent.parent
+FONTS = ROOT / "curve/resources/fonts"
+DRAW = ROOT / "curve/resources/drawables"
+ADV = json.loads((ROOT / "curve/metrics.json").read_text())
+K = 4  # supersampling for shapes drawn on the watch (polygons, circles)
+ERASE = 9.5
+WHITE, DIM, BLACK = (255, 255, 255), (142, 142, 147), (0, 0, 0)
+
+
+class BMFont:
+    def __init__(self, name):
+        self.chars = {}
+        for line in (FONTS / f"{name}.fnt").read_text().splitlines():
+            kv = dict(p.split("=", 1) for p in line.split()[1:] if "=" in p)
+            if line.startswith("common"):
+                self.base = int(kv["base"])
+            elif line.startswith("char "):
+                self.chars[chr(int(kv["id"]))] = {k: int(kv[k]) for k in
+                                                  ("x", "y", "width", "height", "xoffset", "yoffset", "xadvance")}
+        self.sheet = Image.open(FONTS / f"{name}.png").getchannel("A")
+
+    def draw(self, img, x, baseline, text, color, adv=None):
+        """Pen at x on the baseline; adv = real advances of the digits (slanted fonts)."""
+        m = Image.new("L", img.size, 0)
+        top = baseline - self.base
+        for ch in text:
+            g = self.chars[ch]
+            glyph = self.sheet.crop((g["x"], g["y"], g["x"] + g["width"], g["y"] + g["height"]))
+            m.paste(glyph, (x + g["xoffset"], top + g["yoffset"]), glyph)
+            x += adv[int(ch)] if adv else g["xadvance"]
+        img.paste(color, (0, 0), m)
+
+
+class Shapes:
+    """Anti-aliased shapes like the watch draws them: each call is one supersampled layer."""
+
+    def __init__(self, img):
+        self.img = img
+
+    def draw(self, color, polys=(), circles=()):
+        layer = Image.new("L", (390 * K, 390 * K), 0)
+        d = ImageDraw.Draw(layer)
+        for poly in polys:
+            d.polygon([(px * K, py * K) for px, py in poly], fill=255)
+        for cx, cy, r in circles:
+            d.ellipse([(cx - r) * K, (cy - r) * K, (cx + r) * K, (cy + r) * K], fill=255)
+        self.img.paste(color, (0, 0), layer.resize((390, 390), Image.LANCZOS))
+
+
+def battery(sh, level, color, dx=0, dy=0):
+    x, by = INFO_X + dx, INFO_ROWS[2] - 7 + dy
+    outer = [(x, by - 5), (x + 19, by - 5), (x + 19, by + 5), (x, by + 5)]
+    inner = [(x + 2, by - 3), (x + 17, by - 3), (x + 17, by + 3), (x + 2, by + 3)]
+    sh.draw(color, polys=[outer])
+    sh.draw(BLACK, polys=[inner])
+    sh.draw(color, polys=[[(x + 19, by - 2), (x + 21, by - 2), (x + 21, by + 2), (x + 19, by + 2)],
+                          [(x + 2, by - 3), (x + 2 + 15 * level / 100, by - 3),
+                           (x + 2 + 15 * level / 100, by + 3), (x + 2, by + 3)]])
+
+
+def face(t, data, aod=False):
+    _, c1, c2 = THEMES[t]
+    img = Image.new("RGB", (390, 390), BLACK)
+    sh = Shapes(img)
+    f_time, f_line, f_sec = BMFont("time"), BMFont("time_line"), BMFont("sec")
+    f_info, f_val = BMFont("info"), BMFont("val")
+    hh, mm, ss = data["time"]
+
+    if aod:
+        f_line.draw(img, HOUR_X, HOUR_BASE, hh, DIM, ADV["time"])
+        f_line.draw(img, MIN_X, MIN_BASE, mm, DIM, ADV["time"])
+        f_info.draw(img, INFO_X, INFO_ROWS[0], data["date"], DIM)
+        f_info.draw(img, INFO_X, INFO_ROWS[1], data["temp"], DIM)
+        battery(sh, data["battery"], DIM)
+        f_info.draw(img, INFO_X + 26, INFO_ROWS[2], f"{data['battery']}%", DIM)
+        return img
+
+    # bars: pre-drawn gradient, then the empty part of each bar drawn over it
+    img.paste(Image.open(DRAW / f"bars{t}.png"), BARS_BOX[:2])
+    track = track_color(c1)
+    for bar, frac in zip(BARS, data["fracs"]):
+        if frac >= 1:
+            continue
+        total = parts(bar)[3]
+        start = total * frac
+        sh.draw(BLACK, [band_polygon(bar, start, total, ERASE, frac == 0, True)])
+        sh.draw(track, [band_polygon(bar, start, total, HALF, frac == 0, True)])
+        if frac > 0:
+            sh.draw(lerp(c1, c2, frac), [circle_polygon(*point(bar, start), HALF)])
+
+    # hours: pre-drawn digits; seconds and minutes from the fonts with the real advances
+    gl = (ROOT / "curve/source/CurveGlyphs.mc").read_text()
+    dx = json.loads(gl.split("gHourDx = ")[1].split(";")[0])
+    dy = json.loads(gl.split("gHourDy = ")[1].split(";")[0])
+    pen = HOUR_X
+    for ch in hh:
+        d = int(ch)
+        digit = Image.open(DRAW / f"hours/h{t}_{d}.png")
+        img.paste(digit, (pen + dx[d], HOUR_BASE + dy[d]), digit)
+        pen += ADV["time"][d]
+    f_sec.draw(img, pen + 6, HOUR_BASE, ss, c1, ADV["sec"])
+    f_time.draw(img, MIN_X, MIN_BASE, mm, WHITE, ADV["time"])
+
+    # date, weather, battery
+    f_info.draw(img, INFO_X, INFO_ROWS[0], data["date"], WHITE)
+    w = Image.open(DRAW / f"{data['weather']}.png")
+    img.paste(w, (INFO_X - 1, INFO_ROWS[1] - 17), w)
+    f_info.draw(img, INFO_X + 24, INFO_ROWS[1], data["temp"], WHITE)
+    battery(sh, data["battery"], WHITE)
+    f_info.draw(img, INFO_X + 26, INFO_ROWS[2], f"{data['battery']}%", WHITE)
+
+    # values at the end of each bar
+    for (_, _, hy), icon, text in zip(BARS, ("intensity", "energy", "steps"), data["values"]):
+        ic = Image.open(DRAW / f"{icon}.png")
+        img.paste(ic, (VAL_ICON_X, hy - 11), ic)
+        f_val.draw(img, VAL_X, hy + 8, text, WHITE)
+    return img
+
+
+def watch(img):
+    """Frame a 390 px face like the real watch: round mask, dark bezel."""
+    out = Image.new("RGB", (450, 450), (28, 28, 31))
+    d = ImageDraw.Draw(out)
+    d.ellipse([0, 0, 449, 449], fill=(70, 70, 76))
+    d.ellipse([16, 16, 433, 433], fill=(8, 8, 8))
+    m = Image.new("L", (390 * K, 390 * K), 0)
+    ImageDraw.Draw(m).ellipse([0, 0, 390 * K - 1, 390 * K - 1], fill=255)
+    out.paste(img, (30, 30), m.resize((390, 390), Image.LANCZOS))
+    return out
+
+
+def main():
+    data = {
+        "time": ("12", "50", "15"),
+        "date": "MER 02",
+        "weather": "partly",
+        "temp": "12°",
+        "battery": 76,
+        "fracs": [95 / 150, 64 / 100, 8240 / 10000],
+        "values": ["95", "64", "8.240"],
+    }
+    label_font = ImageFont.truetype(str(ROOT / "fonts-src/Inter-SemiBold.ttf"), 24)
+    panels = [(THEMES[t][0], watch(face(t, data))) for t in range(len(THEMES))]
+    panels.append(("Sempre acceso", watch(face(0, data, aod=True))))
+    cols, pw, ph = 3, 450, 500
+    sheet = Image.new("RGB", (cols * pw + (cols + 1) * 30, 2 * ph + 60), (28, 28, 31))
+    sd = ImageDraw.Draw(sheet)
+    for i, (name, p) in enumerate(panels):
+        x = 30 + (i % cols) * (pw + 30)
+        y = 30 + (i // cols) * (ph + 10)
+        sheet.paste(p, (x, y))
+        tw = sd.textlength(name, font=label_font)
+        sd.text((x + (pw - tw) / 2, y + pw + 10), name, font=label_font, fill=(220, 220, 226))
+    out = ROOT / "design/proposta-curve.png"
+    sheet.save(out)
+    face(0, data).save(ROOT / "design/proposta-curve-viola.png")
+    zero = dict(data, fracs=[0, 0.88, 0], values=["0", "88", "0"])
+    face(0, zero).resize((780, 780), Image.NEAREST).save(ROOT / "design/proposta-curve-zoom.png")
+    print(out)
+
+
+if __name__ == "__main__":
+    main()

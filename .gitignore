@@ -1,0 +1,8 @@
+keys/
+bin/
+fonts-src/
+*.prg
+*.iq
+__pycache__/
+# working material: design proposals and previews stay local
+design/

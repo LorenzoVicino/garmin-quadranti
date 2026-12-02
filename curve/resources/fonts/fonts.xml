@@ -1,0 +1,7 @@
+<fonts>
+    <font id="Time" filename="time.fnt" antialias="true" filter="0123456789"/>
+    <font id="TimeLine" filename="time_line.fnt" antialias="true" filter="0123456789"/>
+    <font id="Sec" filename="sec.fnt" antialias="true" filter="0123456789"/>
+    <font id="Info" filename="info.fnt" antialias="true" filter="ABDEGILMNORSUV 0123456789°%-"/>
+    <font id="Val" filename="val.fnt" antialias="true" filter="0123456789.-"/>
+</fonts>

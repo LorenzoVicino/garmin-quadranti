@@ -1,0 +1,10 @@
+<fonts>
+    <font id="Time" filename="time.fnt" antialias="true" filter="0123456789:"/>
+    <font id="TimeAod" filename="time_aod.fnt" antialias="true" filter="0123456789:"/>
+    <font id="Date" filename="date.fnt" antialias="true" filter="ABCDEFGILMNOPRSTUV 0123456789"/>
+    <font id="Batt" filename="batt.fnt" antialias="true" filter="0123456789%-"/>
+    <font id="Label" filename="label.fnt" antialias="true" filter="MeteoCalri"/>
+    <font id="Value" filename="value.fnt" antialias="true" filter="0123456789.-°"/>
+    <font id="Sub" filename="sub.fnt" antialias="true" filter="0123456789°/ -kcalogi"/>
+    <font id="Ring" filename="ring.fnt" antialias="true" filter="0123456789,k-"/>
+</fonts>
