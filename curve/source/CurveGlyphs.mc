@@ -2,13 +2,13 @@
 import Toybox.Lang;
 
 // real advances of the slanted digits 0-9 (the fonts give each glyph more room so it is not clipped)
-var gTimeAdv = [67, 43, 62, 64, 67, 62, 64, 58, 64, 64];
-var gSecAdv = [24, 16, 22, 23, 24, 22, 23, 21, 23, 23];
+var gTimeAdv = [77, 50, 72, 74, 77, 71, 74, 67, 74, 74];
+var gSecAdv = [27, 18, 26, 26, 27, 25, 26, 24, 26, 26];
 // position of each hour digit bitmap: from the pen x, and from the baseline
-var gHourDx = [4, 8, 1, 3, 1, 2, 4, 3, 2, 3];
-var gHourDy = [-75, -74, -75, -75, -73, -74, -74, -74, -75, -75];
-const BARS_LEFT = 76;
-const BARS_TOP = 41;
+var gHourDx = [6, 10, 2, 3, 3, 3, 6, 4, 3, 5];
+var gHourDy = [-86, -84, -85, -85, -84, -85, -85, -84, -86, -86];
+const BARS_LEFT = 59;
+const BARS_TOP = 28;
 
 function hourBitmapId(theme, digit) {
     var ids = [

@@ -10,9 +10,10 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-from curve_geom import (BARS, BARS_BOX, HALF, HOUR_BASE, HOUR_X, INFO_ROWS, INFO_X, MIN_BASE, MIN_X,
-                        THEMES, VAL_ICON_X, VAL_X, band_polygon, circle_polygon, lerp, parts, point,
-                        track_color)
+from curve_geom import (BARS, BARS_BOX, BATT_DY, BATT_H, BATT_TEXT_DX, BATT_W, HALF, HOUR_BASE, HOUR_X,
+                        ICON, INFO_ICON_DY, INFO_ROWS, INFO_TEXT_DX, INFO_X, MIN_BASE, MIN_X, SEC_GAP,
+                        THEMES, VAL_DY, VAL_ICON_X, VAL_X, band_polygon, circle_polygon, lerp, parts,
+                        point, track_color)
 
 ROOT = Path(__file__).resolve().parent.parent
 FONTS = ROOT / "curve/resources/fonts"
@@ -64,14 +65,16 @@ class Shapes:
 
 
 def battery(sh, level, color, dx=0, dy=0):
-    x, by = INFO_X + dx, INFO_ROWS[2] - 7 + dy
-    outer = [(x, by - 5), (x + 19, by - 5), (x + 19, by + 5), (x, by + 5)]
-    inner = [(x + 2, by - 3), (x + 17, by - 3), (x + 17, by + 3), (x + 2, by + 3)]
+    x, by = INFO_X + dx, INFO_ROWS[2] - BATT_DY + dy
+    w, h = BATT_W, BATT_H / 2
+    nub = (BATT_H - 6) / 2
+    fill = x + 2 + (w - 4) * level / 100
+    outer = [(x, by - h), (x + w, by - h), (x + w, by + h), (x, by + h)]
+    inner = [(x + 2, by - h + 2), (x + w - 2, by - h + 2), (x + w - 2, by + h - 2), (x + 2, by + h - 2)]
     sh.draw(color, polys=[outer])
     sh.draw(BLACK, polys=[inner])
-    sh.draw(color, polys=[[(x + 19, by - 2), (x + 21, by - 2), (x + 21, by + 2), (x + 19, by + 2)],
-                          [(x + 2, by - 3), (x + 2 + 15 * level / 100, by - 3),
-                           (x + 2 + 15 * level / 100, by + 3), (x + 2, by + 3)]])
+    sh.draw(color, polys=[[(x + w, by - nub), (x + w + 2, by - nub), (x + w + 2, by + nub), (x + w, by + nub)],
+                          [(x + 2, by - h + 2), (fill, by - h + 2), (fill, by + h - 2), (x + 2, by + h - 2)]])
 
 
 def face(t, data, aod=False):
@@ -88,7 +91,7 @@ def face(t, data, aod=False):
         f_info.draw(img, INFO_X, INFO_ROWS[0], data["date"], DIM)
         f_info.draw(img, INFO_X, INFO_ROWS[1], data["temp"], DIM)
         battery(sh, data["battery"], DIM)
-        f_info.draw(img, INFO_X + 26, INFO_ROWS[2], f"{data['battery']}%", DIM)
+        f_info.draw(img, INFO_X + BATT_TEXT_DX, INFO_ROWS[2], f"{data['battery']}%", DIM)
         return img
 
     # bars: pre-drawn gradient, then the empty part of each bar drawn over it
@@ -114,22 +117,22 @@ def face(t, data, aod=False):
         digit = Image.open(DRAW / f"hours/h{t}_{d}.png")
         img.paste(digit, (pen + dx[d], HOUR_BASE + dy[d]), digit)
         pen += ADV["time"][d]
-    f_sec.draw(img, pen + 6, HOUR_BASE, ss, c1, ADV["sec"])
+    f_sec.draw(img, pen + SEC_GAP, HOUR_BASE, ss, c1, ADV["sec"])
     f_time.draw(img, MIN_X, MIN_BASE, mm, WHITE, ADV["time"])
 
     # date, weather, battery
     f_info.draw(img, INFO_X, INFO_ROWS[0], data["date"], WHITE)
     w = Image.open(DRAW / f"{data['weather']}.png")
-    img.paste(w, (INFO_X - 1, INFO_ROWS[1] - 17), w)
-    f_info.draw(img, INFO_X + 24, INFO_ROWS[1], data["temp"], WHITE)
+    img.paste(w, (INFO_X - 1, INFO_ROWS[1] - INFO_ICON_DY), w)
+    f_info.draw(img, INFO_X + INFO_TEXT_DX, INFO_ROWS[1], data["temp"], WHITE)
     battery(sh, data["battery"], WHITE)
-    f_info.draw(img, INFO_X + 26, INFO_ROWS[2], f"{data['battery']}%", WHITE)
+    f_info.draw(img, INFO_X + BATT_TEXT_DX, INFO_ROWS[2], f"{data['battery']}%", WHITE)
 
     # values at the end of each bar
     for (_, _, hy), icon, text in zip(BARS, ("intensity", "energy", "steps"), data["values"]):
         ic = Image.open(DRAW / f"{icon}.png")
-        img.paste(ic, (VAL_ICON_X, hy - 11), ic)
-        f_val.draw(img, VAL_X, hy + 8, text, WHITE)
+        img.paste(ic, (VAL_ICON_X, hy - ICON // 2), ic)
+        f_val.draw(img, VAL_X, hy + VAL_DY, text, WHITE)
     return img
 
 

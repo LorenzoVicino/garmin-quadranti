@@ -1,4 +1,5 @@
-"""Small PNG icons for the "Curve" watch face, drawn at 4x and scaled down for smooth edges.
+"""Small PNG icons for the "Curve" watch face, drawn on a 22 x 22 grid at 4x and scaled down to
+ICON pixels for smooth edges.
 
 Usage: uv run --with pillow python tools/make_icons_curve.py curve/resources/drawables
 """
@@ -8,6 +9,8 @@ import sys
 from pathlib import Path
 
 from PIL import Image, ImageDraw
+
+from curve_geom import ICON
 
 K = 4  # supersampling factor
 WHITE = (255, 255, 255, 255)
@@ -35,13 +38,13 @@ def steps():
     for x0, y0 in ((2, 7), (12, 1)):
         d.ellipse(s(x0, y0, x0 + 8, y0 + 10), fill=WHITE)
         d.ellipse(s(x0 + 1, y0 + 11, x0 + 7, y0 + 15), fill=WHITE)
-    return done(img, 22, 22)
+    return done(img, ICON, ICON)
 
 
 def energy():
     img, d = canvas(22, 22)
     d.polygon(s(13, 1, 4, 12.5, 10, 12.5, 8, 21, 18, 9, 12, 9, 14, 1), fill=WHITE)
-    return done(img, 22, 22)
+    return done(img, ICON, ICON)
 
 
 def intensity():
@@ -52,7 +55,7 @@ def intensity():
     d.ellipse(s(2, 4, 20, 22), outline=WHITE, width=int(2.4 * K))
     d.line(s(11, 13, 11, 8), fill=WHITE, width=int(2.4 * K))
     d.ellipse(s(9.5, 11.5, 12.5, 14.5), fill=WHITE)
-    return done(img, 22, 22)
+    return done(img, ICON, ICON)
 
 
 def sun_shape(d, cx, cy, r, rays=True):
@@ -75,20 +78,20 @@ def cloud_shape(d, x, y, col=CLOUD):
 def sun():
     img, d = canvas(22, 22)
     sun_shape(d, 11, 11, 5)
-    return done(img, 22, 22)
+    return done(img, ICON, ICON)
 
 
 def partly():
     img, d = canvas(22, 22)
     sun_shape(d, 8, 8, 4.5)
     cloud_shape(d, 2, 7)
-    return done(img, 22, 22)
+    return done(img, ICON, ICON)
 
 
 def cloud():
     img, d = canvas(22, 22)
     cloud_shape(d, 1, 4)
-    return done(img, 22, 22)
+    return done(img, ICON, ICON)
 
 
 def rain():
@@ -96,7 +99,7 @@ def rain():
     cloud_shape(d, 1, 0)
     for x in (6, 11, 16):
         d.line(s(x, 16, x - 2, 21), fill=BLUE, width=int(2 * K))
-    return done(img, 22, 22)
+    return done(img, ICON, ICON)
 
 
 def launcher():

@@ -13,21 +13,9 @@ const C_TEXT = 0xFFFFFF;
 const C_DIM = 0x8E8E93;
 const C_TRACK_GREY = 0x3A3A40;
 
-// Geometry for the 390 x 390 screen of the Forerunner 165 (same numbers as tools/curve_geom.py).
-const CORNER_X = 155;      // shared centre of the three rounded corners
-const CORNER_Y = 226;
-const X_END = 196;         // end of the horizontal part of every bar
-const HALF = 7.5;          // half the bar width
-const ERASE = 9.5;         // half width used to wipe the pre-drawn gradient, soft edges included
+// Positions and sizes are in CurveLayout.mc, generated from tools/curve_geom.py.
 const ARC_STEPS = 16;      // segments for the whole rounded corner
 const CAP_STEPS = 10;      // segments for a round end
-const HOUR_X = 152;
-const HOUR_BASE = 140;
-const MIN_X = 214;
-const MIN_BASE = 222;
-const INFO_X = 148;
-const VAL_ICON_X = 204;
-const VAL_X = 230;
 
 // Three bars bending from the top left into rows at the bottom, big slanted time on the right.
 // The filled bars and the hour digits are pre-drawn bitmaps (tools/make_bitmaps_curve.py); the
@@ -41,9 +29,6 @@ class CurveView extends WatchUi.WatchFace {
     private var _hourBmps = [];
     private var _hourKey = "";
     private var _sleeping = false;
-    // vertical x, top y, horizontal y   (inner -> outer: intensity minutes, body battery, steps)
-    private var _bars = [[135, 50, 246], [110, 62, 271], [85, 79, 296]];
-    private var _infoRows = [174, 198, 222];
     private var _days = ["DOM", "LUN", "MAR", "MER", "GIO", "VEN", "SAB"];
     private var _aodShift = [[0, 0], [6, 4], [-6, 4], [6, -4], [-6, -4]];
 
@@ -100,9 +85,9 @@ class CurveView extends WatchUi.WatchFace {
             dc.setColor(C_DIM, Graphics.COLOR_TRANSPARENT);
             digits(dc, HOUR_X + dx, HOUR_BASE + dy, _fTimeLine, hh, $.gTimeAdv);
             digits(dc, MIN_X + dx, MIN_BASE + dy, _fTimeLine, mm, $.gTimeAdv);
-            text(dc, INFO_X + dx, _infoRows[0] + dy, _fInfo, dateText());
+            text(dc, INFO_X + dx, $.gInfoRows[0] + dy, _fInfo, dateText());
             if (temp != null) {
-                text(dc, INFO_X + dx, _infoRows[1] + dy, _fInfo, temp[0].format("%d") + "°");
+                text(dc, INFO_X + dx, $.gInfoRows[1] + dy, _fInfo, temp[0].format("%d") + "°");
             }
             drawBattery(dc, dx, dy, battery, C_DIM);
             return;
@@ -145,12 +130,12 @@ class CurveView extends WatchUi.WatchFace {
             steps != null ? thousands(steps) : "--"
         ];
         var track = mix(C_TRACK_GREY, c1, 0.25);
-        for (var i = 0; i < _bars.size(); i++) {
-            var bar = _bars[i];
+        for (var i = 0; i < $.gBars.size(); i++) {
+            var bar = $.gBars[i];
             emptyPart(dc, bar, fracs[i], c1, c2, track);
-            dc.drawBitmap(VAL_ICON_X, bar[2] - 11, _icons[i]);
+            dc.drawBitmap(VAL_ICON_X, bar[2] - ICON / 2, _icons[i]);
             dc.setColor(C_TEXT, Graphics.COLOR_TRANSPARENT);
-            text(dc, VAL_X, bar[2] + 8, _fVal, values[i]);
+            text(dc, VAL_X, bar[2] + VAL_DY, _fVal, values[i]);
         }
 
         // hours: pre-drawn gradient digits with their outline
@@ -171,18 +156,18 @@ class CurveView extends WatchUi.WatchFace {
             pen += $.gTimeAdv[d];
         }
         dc.setColor(c1, Graphics.COLOR_TRANSPARENT);
-        digits(dc, pen + 6, HOUR_BASE, _fSec, clock.sec.format("%02d"), $.gSecAdv);
+        digits(dc, pen + SEC_GAP, HOUR_BASE, _fSec, clock.sec.format("%02d"), $.gSecAdv);
         dc.setColor(C_TEXT, Graphics.COLOR_TRANSPARENT);
         digits(dc, MIN_X, MIN_BASE, _fTime, mm, $.gTimeAdv);
 
         // date, weather, battery
-        text(dc, INFO_X, _infoRows[0], _fInfo, dateText());
+        text(dc, INFO_X, $.gInfoRows[0], _fInfo, dateText());
         if (temp != null) {
-            dc.drawBitmap(INFO_X - 1, _infoRows[1] - 17, _weatherIcons[temp[1]]);
+            dc.drawBitmap(INFO_X - 1, $.gInfoRows[1] - INFO_ICON_DY, _weatherIcons[temp[1]]);
             dc.setColor(C_TEXT, Graphics.COLOR_TRANSPARENT);
-            text(dc, INFO_X + 24, _infoRows[1], _fInfo, temp[0].format("%d") + "°");
+            text(dc, INFO_X + INFO_TEXT_DX, $.gInfoRows[1], _fInfo, temp[0].format("%d") + "°");
         } else {
-            text(dc, INFO_X, _infoRows[1], _fInfo, "--°");
+            text(dc, INFO_X, $.gInfoRows[1], _fInfo, "--°");
         }
         drawBattery(dc, 0, 0, battery, C_TEXT);
     }
@@ -308,14 +293,15 @@ class CurveView extends WatchUi.WatchFace {
 
     private function drawBattery(dc as Graphics.Dc, dx, dy, level, color as Number) as Void {
         var x = INFO_X + dx;
-        var by = _infoRows[2] - 7 + dy;
+        var by = $.gInfoRows[2] - BATT_DY + dy;
+        var nub = (BATT_H - 6) / 2;
         dc.setColor(color, Graphics.COLOR_TRANSPARENT);
         dc.setPenWidth(2);
-        dc.drawRoundedRectangle(x, by - 5, 19, 10, 2);
+        dc.drawRoundedRectangle(x, by - BATT_H / 2, BATT_W, BATT_H, BATT_R);
         dc.setPenWidth(1);
-        dc.fillRectangle(x + 19, by - 2, 2, 4);
-        dc.fillRectangle(x + 2, by - 3, 15 * level / 100, 6);
-        text(dc, x + 26, _infoRows[2] + dy, _fInfo, level.format("%d") + "%");
+        dc.fillRectangle(x + BATT_W, by - nub, 2, 2 * nub);
+        dc.fillRectangle(x + 2, by - BATT_H / 2 + 2, (BATT_W - 4) * level / 100, BATT_H - 4);
+        text(dc, x + BATT_TEXT_DX, $.gInfoRows[2] + dy, _fInfo, level.format("%d") + "%");
     }
 
     // ---- data ----

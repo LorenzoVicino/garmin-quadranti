@@ -16,6 +16,8 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
+from curve_geom import INFO_SIZE, SEC_SIZE, TIME_SIZE, VAL_SIZE
+
 SMALL = "".join(chr(c) for c in range(32, 127)) + "°"
 DIGITS = "0123456789"
 SLANT = 0.2  # horizontal shift per pixel of height, about 11 degrees
@@ -23,11 +25,11 @@ RING = 2  # outline thickness in pixels
 
 # id, ttf, pixel size, characters, slant, extra weight in px, style
 FONTS = [
-    ("time", "Inter-Bold.ttf", 96, DIGITS, SLANT, 2, "fill"),
-    ("time_line", "Inter-Bold.ttf", 96, DIGITS, SLANT, 2, "ring"),
-    ("sec", "Inter-Bold.ttf", 34, DIGITS, SLANT, 1, "fill"),
-    ("info", "Inter-SemiBold.ttf", 18, SMALL, 0, 0, "fill"),
-    ("val", "Inter-Bold.ttf", 21, SMALL, 0, 0, "fill"),
+    ("time", "Inter-Bold.ttf", TIME_SIZE, DIGITS, SLANT, 2, "fill"),
+    ("time_line", "Inter-Bold.ttf", TIME_SIZE, DIGITS, SLANT, 2, "ring"),
+    ("sec", "Inter-Bold.ttf", SEC_SIZE, DIGITS, SLANT, 1, "fill"),
+    ("info", "Inter-SemiBold.ttf", INFO_SIZE, SMALL, 0, 0, "fill"),
+    ("val", "Inter-Bold.ttf", VAL_SIZE, SMALL, 0, 0, "fill"),
 ]
 
 

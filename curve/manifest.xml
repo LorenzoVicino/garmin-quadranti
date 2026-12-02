@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <iq:manifest version="3" xmlns:iq="http://www.garmin.com/xml/connectiq">
-    <iq:application id="4ea164b8282b4302b561f3d189c01370" type="watchface" name="@Strings.AppName" entry="CurveApp" launcherIcon="@Drawables.LauncherIcon" minApiLevel="3.3.0">
+    <iq:application id="4ea164b8282b4302b561f3d189c01370" version="1.1.0" type="watchface" name="@Strings.AppName" entry="CurveApp" launcherIcon="@Drawables.LauncherIcon" minApiLevel="3.3.0">
         <iq:products>
             <iq:product id="fr165"/>
         </iq:products>

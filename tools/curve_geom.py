@@ -1,25 +1,53 @@
 """Shared geometry and colours of the "Curve" watch face (390 x 390 screen).
 
-The same numbers are in curve/source/CurveView.mc: change both together.
+The base layout below is scaled by S and moved by T so that it fills the round screen.
+make_bitmaps_curve.py writes the resulting numbers to curve/source/CurveLayout.mc.
 """
 
 import math
 
-CORNER = (155, 226)          # shared centre of the three rounded corners
-X_END = 196                  # end of the horizontal part of every bar
-PEN = 15
+S = 1.16
+T = (-30, -20)
+
+
+def _x(v):
+    return round(v * S + T[0])
+
+
+def _y(v):
+    return round(v * S + T[1])
+
+
+def _len(v):
+    return round(v * S)
+
+
+CORNER = (_x(155), _y(226))  # shared centre of the three rounded corners
+X_END = _x(196)              # end of the horizontal part of every bar
+PEN = _len(15)
 HALF = PEN / 2
 # vertical x, top y, horizontal y   (inner -> outer: intensity minutes, body battery, steps)
-BARS = [(135, 50, 246), (110, 62, 271), (85, 79, 296)]
-BARS_BOX = (76, 41, 206, 305)  # left, top, right, bottom of the pre-drawn bars bitmap
+BARS = [(x, _y(top), CORNER[1] + CORNER[0] - x) for x, top in ((_x(135), 50), (_x(110), 62), (_x(85), 79))]
+# left, top, right, bottom of the pre-drawn bars bitmap
+BARS_BOX = (math.floor(min(b[0] for b in BARS) - HALF) - 1, math.floor(min(b[1] for b in BARS) - HALF) - 1,
+            math.ceil(X_END + HALF) + 2, math.ceil(max(b[2] for b in BARS) + HALF) + 2)
 
-HOUR_X, HOUR_BASE = 152, 140
-TIME_CAP = 73                # height of the time digits above the baseline
-GRAD_TOP = TIME_CAP + 4      # the hours gradient runs from this far above the baseline down to it
-MIN_X, MIN_BASE = 214, 222
-INFO_X = 148
-INFO_ROWS = (174, 198, 222)  # baselines: date, weather, battery
-VAL_ICON_X, VAL_X = 204, 230
+TIME_SIZE, SEC_SIZE, INFO_SIZE, VAL_SIZE = _len(96), _len(34), _len(18), _len(21)  # font pixel sizes
+ICON = _len(22)              # side of the small icons
+HOUR_X, HOUR_BASE = _x(152), _y(140)
+TIME_CAP = _len(73)          # height of the time digits above the baseline
+GRAD_TOP = TIME_CAP + _len(4)  # the hours gradient runs from this far above the baseline down to it
+SEC_GAP = _len(6)            # space between the hours and the seconds
+MIN_X, MIN_BASE = _x(214), _y(222)
+INFO_X = _x(148)
+INFO_ROWS = tuple(_y(v) for v in (174, 198, 222))  # baselines: date, weather, battery
+INFO_ICON_DY = _len(17)      # top of the weather icon above the baseline
+INFO_TEXT_DX = _len(24)      # temperature: right of its icon
+BATT_TEXT_DX = _len(26)      # battery level: right of the battery outline
+VAL_ICON_X, VAL_X = _x(204), _x(230)
+VAL_DY = _len(8)             # baseline of a value below the centre line of its bar
+# battery outline: width, height, corner radius, distance of its centre line above the baseline
+BATT_W, BATT_H, BATT_R, BATT_DY = _len(19), _len(10), 2, _len(7)
 
 THEMES = [
     ("Viola e arancio", (181, 140, 255), (255, 122, 26)),

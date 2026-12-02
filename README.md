@@ -88,8 +88,9 @@ trova l'SDK da `~/.Garmin/ConnectIQ`; in alternativa imposta `CIQ_HOME` e `CIQ_S
 - L'orologio taglia ogni carattere al suo spazio, e le cifre inclinate sporgono. Per questo i font
   di Curve danno a ogni cifra più spazio, e le distanze vere stanno in `curve/metrics.json` e
   `curve/source/CurveGlyphs.mc` (generato).
-- Le misure di Curve stanno in `tools/curve_geom.py` e in `curve/source/CurveView.mc`: se ne cambi
-  una, cambiala in tutti e due.
+- Le misure di Curve stanno solo in `tools/curve_geom.py` (con `S` si ingrandisce tutto il disegno):
+  `make_bitmaps_curve.py` le scrive in `curve/source/CurveLayout.mc` per l'orologio. Dopo una
+  modifica vanno rilanciati tutti e quattro i comandi qui sotto.
 
 ```bash
 uv run --with pillow python tools/make_fonts_curve.py fonts-src curve/resources/fonts
