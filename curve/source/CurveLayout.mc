@@ -39,6 +39,11 @@ const HIT_COLS_LEFT = 59;
 const HIT_COLS_RIGHT = 137;
 const HIT_COLS_TOP = 27;
 const HIT_INFO_RIGHT = 216;
+// always-on mode
+const AOD_HOUR_BASE = 176;
+const AOD_MIN_BASE = 306;
+const AOD_INFO_BASE = 340;
+const AOD_INFO_GAP = 18;
 
 // vertical x, top y, horizontal y   (inner -> outer: intensity minutes, body battery, steps)
 var gBars = [[127, 38, 265], [98, 52, 294], [69, 72, 323]];

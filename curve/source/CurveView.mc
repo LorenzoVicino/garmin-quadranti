@@ -77,18 +77,29 @@ class CurveView extends WatchUi.WatchFace {
         var battery = System.getSystemStats().battery;
 
         if (_sleeping) {
-            // always on: outlined time, date, temperature, battery, moved a little every minute
+            // always on: big outlined hours above the minutes, then date, temperature and battery in a
+            // row, all moved a little every minute
             var sh = _aodShift[clock.min % _aodShift.size()];
-            var dx = sh[0];
+            var cx = 195 + sh[0];
             var dy = sh[1];
             dc.setColor(C_DIM, Graphics.COLOR_TRANSPARENT);
-            digits(dc, HOUR_X + dx, HOUR_BASE + dy, _fTimeLine, hh, $.gTimeAdv);
-            digits(dc, MIN_X + dx, MIN_BASE + dy, _fTimeLine, mm, $.gTimeAdv);
-            text(dc, INFO_X + dx, $.gInfoRows[0] + dy, _fInfo, dateText());
+            digits(dc, cx - lineWidth(hh) / 2, AOD_HOUR_BASE + dy, _fTimeLine, hh, $.gLineAdv);
+            digits(dc, cx - lineWidth(mm) / 2, AOD_MIN_BASE + dy, _fTimeLine, mm, $.gLineAdv);
+            var texts = [dateText()];
             if (temp != null) {
-                text(dc, INFO_X + dx, $.gInfoRows[1] + dy, _fInfo, temp[0].format("%d") + "°");
+                texts.add(temp[0].format("%d") + "°");
             }
-            drawBattery(dc, dx, dy, battery, C_DIM);
+            var level = battery.format("%d") + "%";
+            var total = BATT_TEXT_DX + dc.getTextWidthInPixels(level, _fInfo);
+            for (var i = 0; i < texts.size(); i++) {
+                total += dc.getTextWidthInPixels(texts[i], _fInfo) + AOD_INFO_GAP;
+            }
+            var x = cx - total / 2;
+            for (var i = 0; i < texts.size(); i++) {
+                text(dc, x, AOD_INFO_BASE + dy, _fInfo, texts[i]);
+                x += dc.getTextWidthInPixels(texts[i], _fInfo) + AOD_INFO_GAP;
+            }
+            drawBattery(dc, x, AOD_INFO_BASE + dy, battery, C_DIM);
             return;
         }
 
@@ -168,7 +179,7 @@ class CurveView extends WatchUi.WatchFace {
         } else {
             text(dc, INFO_X, $.gInfoRows[1], _fInfo, "--°");
         }
-        drawBattery(dc, 0, 0, battery, C_TEXT);
+        drawBattery(dc, INFO_X, $.gInfoRows[2], battery, C_TEXT);
     }
 
     // ---- drawing ----
@@ -176,6 +187,16 @@ class CurveView extends WatchUi.WatchFace {
     // text with its left end at x and its baseline at y
     private function text(dc as Graphics.Dc, x, baseline, font, str as String) as Void {
         dc.drawText(x, baseline - Graphics.getFontAscent(font), font, str, Graphics.TEXT_JUSTIFY_LEFT);
+    }
+
+    // width of outlined digits, from the pen to the right edge of the last one
+    private function lineWidth(str as String) as Number {
+        var chars = str.toCharArray();
+        var w = 0;
+        for (var i = 0; i < chars.size() - 1; i++) {
+            w += $.gLineAdv[chars[i].toNumber() - 48];
+        }
+        return w + $.gLineRight[chars[chars.size() - 1].toNumber() - 48];
     }
 
     // slanted digits one at a time, spaced by their real advances
@@ -290,9 +311,9 @@ class CurveView extends WatchUi.WatchFace {
         return [r, lv, la, lv + la + (X_END - CORNER_X)];
     }
 
-    private function drawBattery(dc as Graphics.Dc, dx, dy, level, color as Number) as Void {
-        var x = INFO_X + dx;
-        var by = $.gInfoRows[2] - BATT_DY + dy;
+    // battery outline and level with its left end at x, on the baseline of the text
+    private function drawBattery(dc as Graphics.Dc, x, baseline, level, color as Number) as Void {
+        var by = baseline - BATT_DY;
         var nub = (BATT_H - 6) / 2;
         dc.setColor(color, Graphics.COLOR_TRANSPARENT);
         dc.setPenWidth(2);
@@ -300,7 +321,7 @@ class CurveView extends WatchUi.WatchFace {
         dc.setPenWidth(1);
         dc.fillRectangle(x + BATT_W, by - nub, 2, 2 * nub);
         dc.fillRectangle(x + 2, by - BATT_H / 2 + 2, (BATT_W - 4) * level / 100, BATT_H - 4);
-        text(dc, x + BATT_TEXT_DX, $.gInfoRows[2] + dy, _fInfo, level.format("%d") + "%");
+        text(dc, x + BATT_TEXT_DX, baseline, _fInfo, level.format("%d") + "%");
     }
 
     // ---- data ----

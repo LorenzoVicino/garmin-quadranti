@@ -26,8 +26,9 @@ In tutti e tre:
 
 - **Tocco prolungato**: tenendo premuto un dato si apre la schermata Garmin collegata (passi, Body
   Battery, meteo, batteria...). Il tocco semplice sui quadranti non è disponibile alle app esterne.
-- **Sempre acceso**: si vede solo l'ora a contorno grigio (su Curve anche data, temperatura e
-  batteria), spostata di qualche pixel ogni minuto per non rovinare lo schermo AMOLED.
+- **Sempre acceso**: si vede solo l'ora a contorno grigio, spostata di qualche pixel ogni minuto per
+  non rovinare lo schermo AMOLED. Su Curve l'ora è grande, con le ore sopra i minuti, e sotto ci
+  sono data, temperatura e batteria.
 
 ## Installarli sull'orologio
 

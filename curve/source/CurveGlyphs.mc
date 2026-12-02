@@ -4,6 +4,9 @@ import Toybox.Lang;
 // real advances of the slanted digits 0-9 (the fonts give each glyph more room so it is not clipped)
 var gTimeAdv = [77, 50, 72, 74, 77, 71, 74, 67, 74, 74];
 var gSecAdv = [27, 18, 26, 26, 27, 25, 26, 24, 26, 26];
+// outlined digits of the always-on mode: advances, and from the pen to the right edge of each digit
+var gLineAdv = [103, 67, 96, 99, 103, 95, 99, 89, 100, 99];
+var gLineRight = [113, 82, 107, 108, 108, 108, 111, 108, 110, 110];
 // position of each hour digit bitmap: from the pen x, and from the baseline
 var gHourDx = [6, 10, 2, 3, 3, 3, 6, 4, 3, 5];
 var gHourDy = [-86, -84, -85, -85, -84, -85, -85, -84, -86, -86];

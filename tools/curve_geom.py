@@ -49,6 +49,15 @@ VAL_DY = _len(8)             # baseline of a value below the centre line of its 
 # battery outline: width, height, corner radius, distance of its centre line above the baseline
 BATT_W, BATT_H, BATT_R, BATT_DY = _len(19), _len(10), 2, _len(7)
 
+# always-on mode: big outlined hours above the minutes, centred, then date, weather, battery in a row
+AOD_SIZE = 150
+AOD_CAP = round(TIME_CAP * AOD_SIZE / TIME_SIZE)
+AOD_GAP = 15                 # between the hours and the minutes
+AOD_HOUR_BASE = (390 - (2 * AOD_CAP + AOD_GAP) - 30) // 2 + 4 + AOD_CAP
+AOD_MIN_BASE = AOD_HOUR_BASE + AOD_GAP + AOD_CAP
+AOD_INFO_BASE = AOD_MIN_BASE + 34
+AOD_INFO_GAP = 18            # between date, temperature and battery
+
 THEMES = [
     ("Viola e arancio", (181, 140, 255), (255, 122, 26)),
     ("Ciano e verde", (60, 213, 255), (166, 255, 60)),

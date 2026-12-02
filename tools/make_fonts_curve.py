@@ -16,7 +16,7 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
-from curve_geom import INFO_SIZE, SEC_SIZE, TIME_SIZE, VAL_SIZE
+from curve_geom import AOD_SIZE, INFO_SIZE, SEC_SIZE, TIME_SIZE, VAL_SIZE
 
 SMALL = "".join(chr(c) for c in range(32, 127)) + "°"
 DIGITS = "0123456789"
@@ -26,7 +26,7 @@ RING = 2  # outline thickness in pixels
 # id, ttf, pixel size, characters, slant, extra weight in px, style
 FONTS = [
     ("time", "Inter-Bold.ttf", TIME_SIZE, DIGITS, SLANT, 2, "fill"),
-    ("time_line", "Inter-Bold.ttf", TIME_SIZE, DIGITS, SLANT, 2, "ring"),
+    ("time_line", "Inter-Bold.ttf", AOD_SIZE, DIGITS, SLANT, 2, "ring"),
     ("sec", "Inter-Bold.ttf", SEC_SIZE, DIGITS, SLANT, 1, "fill"),
     ("info", "Inter-SemiBold.ttf", INFO_SIZE, SMALL, 0, 0, "fill"),
     ("val", "Inter-Bold.ttf", VAL_SIZE, SMALL, 0, 0, "fill"),
@@ -85,7 +85,7 @@ def build(src: Path, out: Path, name, ttf, size, chars, slant, weight, style):
         lines.append(f"char id={ord(ch)} x={px} y={py} width={img.width} height={img.height} "
                      f"xoffset={xo} yoffset={yo} xadvance={room} page=0 chnl=15")
     (out / f"{name}.fnt").write_text("\n".join(lines) + "\n")
-    return width, height, {ch: adv for ch, _, _, _, adv in glyphs}
+    return width, height, {ch: adv for ch, _, _, _, adv in glyphs}, {ch: xo + img.width for ch, img, xo, _, _ in glyphs}
 
 
 def main():
@@ -93,9 +93,10 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     metrics = {}
     for name, ttf, size, chars, slant, weight, style in FONTS:
-        w, h, adv = build(src, out, name, ttf, size, chars, slant, weight, style)
+        w, h, adv, right = build(src, out, name, ttf, size, chars, slant, weight, style)
         if slant:
             metrics[name] = [adv[d] for d in DIGITS]
+            metrics[name + "_right"] = [right[d] for d in DIGITS]  # pen to the right edge of the glyph
         print(f"{name}: {size}px, {len(chars)} caratteri, atlante {w}x{h}")
     (out.parent.parent / "metrics.json").write_text(json.dumps(metrics, indent=1) + "\n")
 

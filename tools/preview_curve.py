@@ -10,7 +10,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-from curve_geom import (BARS, BARS_BOX, BATT_DY, BATT_H, BATT_TEXT_DX, BATT_W, HALF, HOUR_BASE, HOUR_X,
+from curve_geom import (AOD_HOUR_BASE, AOD_INFO_BASE, AOD_INFO_GAP, AOD_MIN_BASE, BARS, BARS_BOX, BATT_DY, BATT_H, BATT_TEXT_DX, BATT_W, HALF, HOUR_BASE, HOUR_X,
                         ICON, INFO_ICON_DY, INFO_ROWS, INFO_TEXT_DX, INFO_X, MIN_BASE, MIN_X, SEC_GAP,
                         THEMES, VAL_DY, VAL_ICON_X, VAL_X, band_polygon, circle_polygon, lerp, parts,
                         point, seconds_color, track_color)
@@ -64,8 +64,8 @@ class Shapes:
         self.img.paste(color, (0, 0), layer.resize((390, 390), Image.LANCZOS))
 
 
-def battery(sh, level, color, dx=0, dy=0):
-    x, by = INFO_X + dx, INFO_ROWS[2] - BATT_DY + dy
+def battery(sh, level, color, x, baseline):
+    by = baseline - BATT_DY
     w, h = BATT_W, BATT_H / 2
     nub = (BATT_H - 6) / 2
     fill = x + 2 + (w - 4) * level / 100
@@ -86,12 +86,19 @@ def face(t, data, aod=False):
     hh, mm, ss = data["time"]
 
     if aod:
-        f_line.draw(img, HOUR_X, HOUR_BASE, hh, DIM, ADV["time"])
-        f_line.draw(img, MIN_X, MIN_BASE, mm, DIM, ADV["time"])
-        f_info.draw(img, INFO_X, INFO_ROWS[0], data["date"], DIM)
-        f_info.draw(img, INFO_X, INFO_ROWS[1], data["temp"], DIM)
-        battery(sh, data["battery"], DIM)
-        f_info.draw(img, INFO_X + BATT_TEXT_DX, INFO_ROWS[2], f"{data['battery']}%", DIM)
+        for s, base in ((hh, AOD_HOUR_BASE), (mm, AOD_MIN_BASE)):
+            w = sum(ADV["time_line"][int(c)] for c in s[:-1]) + ADV["time_line_right"][int(s[-1])]
+            f_line.draw(img, 195 - w // 2, base, s, DIM, ADV["time_line"])
+        texts = [data["date"], data["temp"]]
+        level = f"{data['battery']}%"
+        width = lambda s: sum(f_info.chars[c]["xadvance"] for c in s)
+        total = sum(width(s) + AOD_INFO_GAP for s in texts) + BATT_TEXT_DX + width(level)
+        x = 195 - total // 2
+        for s in texts:
+            f_info.draw(img, x, AOD_INFO_BASE, s, DIM)
+            x += width(s) + AOD_INFO_GAP
+        battery(sh, data["battery"], DIM, x, AOD_INFO_BASE)
+        f_info.draw(img, x + BATT_TEXT_DX, AOD_INFO_BASE, level, DIM)
         return img
 
     # bars: pre-drawn gradient, then the empty part of each bar drawn over it
@@ -125,7 +132,7 @@ def face(t, data, aod=False):
     w = Image.open(DRAW / f"{data['weather']}.png")
     img.paste(w, (INFO_X - 1, INFO_ROWS[1] - INFO_ICON_DY), w)
     f_info.draw(img, INFO_X + INFO_TEXT_DX, INFO_ROWS[1], data["temp"], WHITE)
-    battery(sh, data["battery"], WHITE)
+    battery(sh, data["battery"], WHITE, INFO_X, INFO_ROWS[2])
     f_info.draw(img, INFO_X + BATT_TEXT_DX, INFO_ROWS[2], f"{data['battery']}%", WHITE)
 
     # values at the end of each bar
