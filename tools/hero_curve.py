@@ -34,8 +34,8 @@ def main():
         "weather": "partly",
         "temp": "12°",
         "battery": 76,
-        "fracs": [95 / 150, 64 / 100, 8240 / 10000],
-        "values": ["95", "64", "8.240"],
+        "fracs": [1850 / 2540, 64 / 100, 8240 / 10000],
+        "values": ["1.850", "64", "8.240"],
     }
     _, c1, c2 = THEMES[0]
     hero = Image.new("RGB", (W, H), BG)

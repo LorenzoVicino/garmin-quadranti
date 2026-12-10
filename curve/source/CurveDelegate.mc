@@ -8,7 +8,7 @@ import Toybox.WatchUi;
 class CurveDelegate extends WatchUi.WatchFaceDelegate {
 
     private var _bars = [
-        Complications.COMPLICATION_TYPE_INTENSITY_MINUTES,
+        Complications.COMPLICATION_TYPE_CALORIES,
         Complications.COMPLICATION_TYPE_BODY_BATTERY,
         Complications.COMPLICATION_TYPE_STEPS
     ];

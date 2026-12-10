@@ -26,7 +26,7 @@ CORNER = (_x(155), _y(226))  # shared centre of the three rounded corners
 X_END = _x(196)              # end of the horizontal part of every bar
 PEN = _len(15)
 HALF = PEN / 2
-# vertical x, top y, horizontal y   (inner -> outer: intensity minutes, body battery, steps)
+# vertical x, top y, horizontal y   (inner -> outer: calories, body battery, steps)
 BARS = [(x, _y(top), CORNER[1] + CORNER[0] - x) for x, top in ((_x(135), 50), (_x(110), 62), (_x(85), 79))]
 # left, top, right, bottom of the pre-drawn bars bitmap
 BARS_BOX = (math.floor(min(b[0] for b in BARS) - HALF) - 1, math.floor(min(b[1] for b in BARS) - HALF) - 1,

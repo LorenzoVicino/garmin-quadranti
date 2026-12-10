@@ -136,7 +136,7 @@ def face(t, data, aod=False):
     f_info.draw(img, INFO_X + BATT_TEXT_DX, INFO_ROWS[2], f"{data['battery']}%", WHITE)
 
     # values at the end of each bar
-    for (_, _, hy), icon, text in zip(BARS, ("intensity", "energy", "steps"), data["values"]):
+    for (_, _, hy), icon, text in zip(BARS, ("calories", "energy", "steps"), data["values"]):
         ic = Image.open(DRAW / f"{icon}.png")
         img.paste(ic, (VAL_ICON_X, hy - ICON // 2), ic)
         f_val.draw(img, VAL_X, hy + VAL_DY, text, WHITE)
@@ -162,8 +162,8 @@ def main():
         "weather": "partly",
         "temp": "12°",
         "battery": 76,
-        "fracs": [95 / 150, 64 / 100, 8240 / 10000],
-        "values": ["95", "64", "8.240"],
+        "fracs": [1850 / 2540, 64 / 100, 8240 / 10000],
+        "values": ["1.850", "64", "8.240"],
     }
     label_font = ImageFont.truetype(str(ROOT / "fonts-src/Inter-SemiBold.ttf"), 24)
     panels = [(THEMES[t][0], watch(face(t, data))) for t in range(len(THEMES))]

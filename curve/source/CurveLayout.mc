@@ -45,7 +45,7 @@ const AOD_MIN_BASE = 306;
 const AOD_INFO_BASE = 340;
 const AOD_INFO_GAP = 18;
 
-// vertical x, top y, horizontal y   (inner -> outer: intensity minutes, body battery, steps)
+// vertical x, top y, horizontal y   (inner -> outer: calories, body battery, steps)
 var gBars = [[127, 38, 265], [98, 52, 294], [69, 72, 323]];
 // baselines: date, weather, battery
 var gInfoRows = [182, 210, 238];

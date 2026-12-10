@@ -209,7 +209,7 @@ def write_layout():
     arr = lambda v: "[" + ", ".join(str(x) for x in v) + "]"
     out += [
         "",
-        "// vertical x, top y, horizontal y   (inner -> outer: intensity minutes, body battery, steps)",
+        "// vertical x, top y, horizontal y   (inner -> outer: calories, body battery, steps)",
         "var gBars = [" + ", ".join(arr(b) for b in BARS) + "];",
         "// baselines: date, weather, battery",
         f"var gInfoRows = {arr(g.INFO_ROWS)};",

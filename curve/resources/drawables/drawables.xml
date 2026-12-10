@@ -2,7 +2,7 @@
     <bitmap id="LauncherIcon" filename="launcher_icon.png"/>
     <bitmap id="Steps" filename="steps.png"/>
     <bitmap id="Energy" filename="energy.png"/>
-    <bitmap id="Intensity" filename="intensity.png"/>
+    <bitmap id="Calories" filename="calories.png"/>
     <bitmap id="Sun" filename="sun.png"/>
     <bitmap id="Partly" filename="partly.png"/>
     <bitmap id="Cloud" filename="cloud.png"/>

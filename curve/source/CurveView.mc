@@ -27,6 +27,8 @@ class CurveView extends WatchUi.WatchFace {
     private var _barsTheme = -1;
     private var _hourBmps = [];
     private var _hourKey = "";
+    private var _kcalGoal as Number = 2500;
+    private var _kcalGoalHour = -1;
     private var _sleeping = false;
     private var _days = ["DOM", "LUN", "MAR", "MER", "GIO", "VEN", "SAB"];
     private var _aodShift = [[0, 0], [6, 4], [-6, 4], [6, -4], [-6, -4]];
@@ -42,7 +44,7 @@ class CurveView extends WatchUi.WatchFace {
         _fInfo = WatchUi.loadResource(Rez.Fonts.Info);
         _fVal = WatchUi.loadResource(Rez.Fonts.Val);
         _icons = [
-            WatchUi.loadResource(Rez.Drawables.Intensity),
+            WatchUi.loadResource(Rez.Drawables.Calories),
             WatchUi.loadResource(Rez.Drawables.Energy),
             WatchUi.loadResource(Rez.Drawables.Steps)
         ];
@@ -119,23 +121,17 @@ class CurveView extends WatchUi.WatchFace {
         var am = ActivityMonitor.getInfo();
         var steps = am.steps;
         var stepGoal = am.stepGoal;
-        var im = null;
-        var imGoal = null;
-        if (am has :activeMinutesWeek && am.activeMinutesWeek != null) {
-            im = am.activeMinutesWeek.total;
-        }
-        if (am has :activeMinutesWeekGoal) {
-            imGoal = am.activeMinutesWeekGoal;
-        }
+        var kcal = am.calories;
+        var kcalGoal = caloriesGoal();
         var bb = lastBodyBattery();
 
         var fracs = [
-            (im != null && imGoal != null && imGoal > 0) ? im.toFloat() / imGoal : 0.0,
+            (kcal != null && kcalGoal > 0) ? kcal.toFloat() / kcalGoal : 0.0,
             bb != null ? bb / 100.0 : 0.0,
             (steps != null && stepGoal != null && stepGoal > 0) ? steps.toFloat() / stepGoal : 0.0
         ];
         var values = [
-            im != null ? im.format("%d") : "--",
+            kcal != null ? thousands(kcal) : "--",
             bb != null ? bb.format("%d") : "--",
             steps != null ? thousands(steps) : "--"
         ];
@@ -394,6 +390,29 @@ class CurveView extends WatchUi.WatchFace {
             return null;
         }
         return Math.round(sample.data).toNumber();
+    }
+
+    // The calories bar is full at the daily average of the last days in the watch history (up to
+    // seven), worked out again every hour; 2500 kcal until the watch has any history.
+    private function caloriesGoal() as Number {
+        var hour = Time.now().value() / 3600;
+        if (hour != _kcalGoalHour) {
+            var sum = 0;
+            var days = 0;
+            var history = ActivityMonitor.getHistory();
+            if (history != null) {
+                for (var i = 0; i < history.size(); i++) {
+                    var c = history[i] != null ? history[i].calories : null;
+                    if (c != null && c > 0) {
+                        sum += c;
+                        days++;
+                    }
+                }
+            }
+            _kcalGoal = days > 0 ? sum / days : 2500;
+            _kcalGoalHour = hour;
+        }
+        return _kcalGoal;
     }
 
     private function thousands(n as Number) as String {

@@ -47,15 +47,24 @@ def energy():
     return done(img, ICON, ICON)
 
 
-def intensity():
+def calories():
     img, d = canvas(22, 22)
-    # stopwatch
-    d.rounded_rectangle(s(8.5, 0, 13.5, 3), radius=K, fill=WHITE)
-    d.rectangle(s(10, 2, 12, 5), fill=WHITE)
-    d.ellipse(s(2, 4, 20, 22), outline=WHITE, width=int(2.4 * K))
-    d.line(s(11, 13, 11, 8), fill=WHITE, width=int(2.4 * K))
-    d.ellipse(s(9.5, 11.5, 12.5, 14.5), fill=WHITE)
+    # flame: round base, a tall tip and a smaller tongue on the left, with the inner flame cut out
+    pts = arc(11, 15.2, 6.2, 18)
+    pts += [(4.8, 12.6), (4.6, 9.8), (5.4, 6.4), (7.0, 8.6), (7.8, 9.4),
+            (8.6, 6.4), (10.4, 3.4), (12.8, 0.4),
+            (13.4, 3.0), (15.2, 5.6), (17.0, 8.8), (17.4, 12.6), (17.2, 15.2)]
+    d.polygon([(x * K, y * K) for x, y in pts], fill=WHITE)
+    inner = arc(11, 17.0, 2.6, 10)
+    inner += [(8.5, 15.0), (9.6, 12.6), (11.4, 10.6), (11.8, 12.8), (13.3, 14.6), (13.6, 17.0)]
+    d.polygon([(x * K, y * K) for x, y in inner], fill=(0, 0, 0, 0))
     return done(img, ICON, ICON)
+
+
+def arc(cx, cy, r, steps):
+    """Lower half circle, right to left."""
+    return [(cx + r * math.cos(math.pi * i / steps), cy + r * math.sin(math.pi * i / steps))
+            for i in range(steps + 1)]
 
 
 def sun_shape(d, cx, cy, r, rays=True):
@@ -123,7 +132,7 @@ def launcher():
 def main():
     out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
-    for name, fn in (("steps", steps), ("energy", energy), ("intensity", intensity), ("sun", sun),
+    for name, fn in (("steps", steps), ("energy", energy), ("calories", calories), ("sun", sun),
                      ("partly", partly), ("cloud", cloud), ("rain", rain), ("launcher_icon", launcher)):
         fn().save(out / f"{name}.png")
         print(name)

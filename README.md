@@ -16,11 +16,12 @@ Le immagini sono anteprime del disegno: sull'orologio i dettagli possono cambiar
   passi, Body Battery e stress.
 - **Anelli**: tre archi grandi attorno all'ora per passi, Body Battery e stress, con meteo, calorie e
   batteria al centro.
-- **Curve**: tre barre che scendono da sinistra e piegano verso i valori (minuti di intensità della
-  settimana, Body Battery, passi). Ore inclinate e sfumate, minuti in bianco, secondi piccoli,
-  data, meteo e batteria. Il colore si sceglie sull'orologio fra dieci coppie: viola e arancio,
-  ciano e verde, rosso e giallo, blu e rosa, bosco e oliva, fondente e cacao, bianco e argento,
-  navy e azzurro, bordeaux e rosso, oro e bronzo.
+- **Curve**: tre barre che scendono da sinistra e piegano verso i valori (calorie di oggi, Body
+  Battery, passi; la barra delle calorie è piena alla media degli ultimi sette giorni). Ore
+  inclinate e sfumate, minuti in bianco, secondi piccoli, data, meteo e batteria. Il colore si
+  sceglie sull'orologio fra dieci coppie: viola e arancio, ciano e verde, rosso e giallo, blu e
+  rosa, bosco e oliva, fondente e cacao, bianco e argento, navy e azzurro, bordeaux e rosso, oro e
+  bronzo.
 
 In tutti e tre:
 
